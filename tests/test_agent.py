@@ -118,3 +118,17 @@ def test_openai_adapter_round_trip(db):
     messages = calls[1]["messages"]
     assert messages[-2]["tool_calls"][0]["id"] == "call_1"
     assert messages[-1]["role"] == "tool" and json.loads(messages[-1]["content"])["rows"] == [[2]]
+
+
+def test_build_model_checks_provider_and_api_key(monkeypatch):
+    import pytest
+
+    from sqlagent.models import build_model
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="ANTHROPIC_API_KEY is not set"):
+        build_model("anthropic/claude-sonnet-5-5")
+    with pytest.raises(ValueError, match="Unknown model"):
+        build_model("mistral/large")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    assert build_model("openai/gpt-test").name == "openai/gpt-test"

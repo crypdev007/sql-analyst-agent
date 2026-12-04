@@ -8,6 +8,7 @@ so the agent loop never touches vendor message formats.
 """
 
 import json
+import os
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -156,11 +157,15 @@ class _OpenAISession:
         )
 
 
+_API_KEY_ENV = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
+
+
 def build_model(spec: str) -> Model:
     """`spec` is "anthropic/<model>" or "openai/<model>"."""
     provider, _, name = spec.partition("/")
-    if provider == "anthropic" and name:
-        return AnthropicModel(name)
-    if provider == "openai" and name:
-        return OpenAIModel(name)
-    raise ValueError(f"Unknown model '{spec}'. Use 'anthropic/<model>' or 'openai/<model>'.")
+    if provider not in _API_KEY_ENV or not name:
+        raise ValueError(f"Unknown model '{spec}'. Use 'anthropic/<model>' or 'openai/<model>'.")
+    # Fail before the first request: the Anthropic SDK only notices a missing key when it calls the API.
+    if not os.environ.get(_API_KEY_ENV[provider]):
+        raise ValueError(f"{_API_KEY_ENV[provider]} is not set.")
+    return AnthropicModel(name) if provider == "anthropic" else OpenAIModel(name)
