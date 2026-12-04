@@ -7,7 +7,7 @@ mistakes and answers with the numbers and the query it used. The same tools are 
 The database layer is **strictly read-only and safe to hand to an LLM**. That's the part most "chat with your
 database" demos skip.
 
-[![CI](https://github.com/crypdev007/3/actions/workflows/ci.yml/badge.svg)](https://github.com/crypdev007/3/actions/workflows/ci.yml)
+[![CI](https://github.com/crypdev007/sql-analyst-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/crypdev007/sql-analyst-agent/actions/workflows/ci.yml)
 
 ```text
 $ sqlagent ask "Which product category generated the most revenue in Q2 2026?"
