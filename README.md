@@ -19,6 +19,11 @@ Electronics led Q2 2026 with ... in revenue.
 ```
 <!-- Replace this example with a real run once you have an API key. -->
 
+The MCP server, driven over stdio by a real MCP client (`examples/mcp_client.py`), the same way Claude Desktop
+connects to it. Queries return data, while writes and the hidden `admin_users` table come back as tool errors:
+
+![MCP client calling the server's tools](docs/mcp-client.png)
+
 ## Features
 
 - **Agent loop for Claude and OpenAI** with one interface. Each provider adapter keeps its own message format
@@ -49,6 +54,13 @@ The SQL comes from a model, so every layer assumes it might be hostile:
 
 `tests/test_db_security.py` runs 18 attack queries against these layers and checks the database is unchanged
 afterwards.
+
+<details>
+<summary>Test run: every attack rejected</summary>
+
+![pytest output of the security tests](docs/security-tests.png)
+
+</details>
 
 ## Architecture
 
@@ -94,6 +106,8 @@ Add the server to your MCP client configuration (for Claude Desktop, `claude_des
 }
 ```
 
+To try the server without a desktop client: `python examples/mcp_client.py` (after `sqlagent seed`).
+
 ## Evals
 
 `evals/questions.jsonl` covers counts, revenue, averages, percentages, rankings, date filtering and
@@ -122,6 +136,7 @@ src/sqlagent/
   seed.py        deterministic demo database
   cli.py         sqlagent seed | ask | eval | mcp
 evals/questions.jsonl
+examples/mcp_client.py   minimal MCP client that launches the server over stdio
 tests/           security, agent, adapters, MCP and eval tests
 ```
 
