@@ -7,6 +7,7 @@ Claude Code, IDEs) can analyse the database with its own model.
 from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from .db import ReadOnlyDatabase
@@ -23,18 +24,24 @@ def create_server(db_path: Path | str) -> MCPServer:
         instructions="Read-only access to a SQLite database. Call list_tables and describe_table before run_query.",
     )
 
+    def call(name: str, **kwargs: str) -> str:
+        output = tools[name].run(**kwargs)
+        if output.startswith("Error:"):
+            raise ToolError(output.removeprefix("Error:").strip())  # returned to the client with is_error=True
+        return output
+
     # Thin typed wrappers: MCPServer derives each tool's input schema from the signature.
     @server.tool(description=tools["list_tables"].description, annotations=READ_ONLY)
     def list_tables() -> str:
-        return tools["list_tables"].run()
+        return call("list_tables")
 
     @server.tool(description=tools["describe_table"].description, annotations=READ_ONLY)
     def describe_table(table: str) -> str:
-        return tools["describe_table"].run(table=table)
+        return call("describe_table", table=table)
 
     @server.tool(description=tools["run_query"].description, annotations=READ_ONLY)
     def run_query(sql: str) -> str:
-        return tools["run_query"].run(sql=sql)
+        return call("run_query", sql=sql)
 
     @server.resource("schema://tables", description="Visible tables and their columns", mime_type="text/plain")
     def schema() -> str:

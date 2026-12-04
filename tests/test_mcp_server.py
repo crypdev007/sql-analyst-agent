@@ -18,10 +18,10 @@ def test_mcp_server_end_to_end(db_path):
             assert not ok.is_error and json.loads(ok.content[0].text)["rows"] == [[400]]
 
             blocked = await client.call_tool("run_query", {"sql": "DROP TABLE customers"})
-            assert "Not allowed" in blocked.content[0].text
+            assert blocked.is_error and "Not allowed" in blocked.content[0].text
 
             hidden = await client.call_tool("describe_table", {"table": "admin_users"})
-            assert "Unknown table" in hidden.content[0].text
+            assert hidden.is_error
 
             schema = (await client.read_resource("schema://tables")).contents[0].text
             assert "orders" in schema and "admin_users" not in schema
